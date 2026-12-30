@@ -1,10 +1,10 @@
 import Image from 'next/image';
 import Link from 'next/link';
-import Count from '@/components/Count';
 import Desk from '@/components/Desk';
 import Icon from '@/components/Icon';
 import JsonLd from '@/components/JsonLd';
 import PlayOnce from '@/components/PlayOnce';
+import { Claims, HowWeWork } from '@/components/Sections';
 import { crumbs, pageMeta } from '@/lib/seo';
 import { treatments } from '@/lib/treatments';
 
@@ -47,26 +47,11 @@ export default function About() {
             </div>
             <div className="about-photo"><Image src="/img/team.jpg" width={1280} height={824} alt="Five doctors in white coats" sizes="(max-width: 60rem) 92vw, 38rem" preload /></div>
           </div>
-          <dl className="claims">
-            <div><Icon name="award" /><dt><span className="big"><Count to={25} />+</span> years of experience</dt><dd>In hair transplant and restoration</dd></div>
-            <div><Icon name="users" /><dt><span className="big"><Count to={50000} />+</span> happy patients</dt><dd>From cities across India</dd></div>
-            <div><Icon name="star" /><dt><span className="big"><Count to={4.9} /></span> out of 5</dt><dd>Rated by patients across India</dd></div>
-          </dl>
+          <Claims />
         </div>
       </section>
 
-      <section className="section">
-        <div className="wrap">
-          <h2>How we work</h2>
-          <p className="lead under">Hair loss is personal, so understanding it comes before suggesting anything.</p>
-          <ul className="principles two">
-            <li><Icon name="cause" /><h3>Cause first</h3><p>Hair fall can come from genes, hormones, illness, diet or stress. The doctor looks for the reason first.</p></li>
-            <li><Icon name="talk" /><h3>Plain answers</h3><p>You will hear what a treatment can do, what it can’t, how long it takes and what it costs.</p></li>
-            <li><Icon name="shield" /><h3>No surgery unless it fits</h3><p>If a non-surgical treatment suits you better, the doctor will tell you so.</p></li>
-            <li><Icon name="lock" /><h3>Private</h3><p>We share your details only with the doctor or clinic we book for you.</p></li>
-          </ul>
-        </div>
-      </section>
+      <HowWeWork />
 
       <section className="section tint">
         <div className="wrap split center">

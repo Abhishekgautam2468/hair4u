@@ -1,7 +1,7 @@
-import Compare from '@/components/Compare';
 import Desk from '@/components/Desk';
 import Icon from '@/components/Icon';
 import JsonLd from '@/components/JsonLd';
+import { HappyPatients } from '@/components/Sections';
 import Stories from '@/components/Stories';
 import { crumbs, pageMeta } from '@/lib/seo';
 
@@ -14,13 +14,7 @@ export const metadata = pageMeta({
 export default function Results() {
   return (
     <>
-      <section className="happy">
-        <div className="wrap">
-          <h1>Our happy patients</h1>
-          <p className="lead"><span>Fuller hair and new confidence.</span> <span>Drag across a picture to see the change.</span></p>
-          <div className="happy-grid">{[6, 7, 1, 2, 3, 8, 4, 5].map((id) => <Compare key={id} id={id} caption />)}</div>
-        </div>
-      </section>
+      <HappyPatients />
 
       <Stories />
 

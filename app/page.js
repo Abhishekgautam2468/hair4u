@@ -1,12 +1,13 @@
 import Image, { getImageProps } from 'next/image';
 import Link from 'next/link';
-import Compare from '@/components/Compare';
-import Desk from '@/components/Desk';
 import FinderSummary from '@/components/FinderSummary';
 import Icon from '@/components/Icon';
 import PlayOnce from '@/components/PlayOnce';
+import { Claims, HappyPatients, Principles } from '@/components/Sections';
+import Stories from '@/components/Stories';
 import Strands from '@/components/Strands';
 import { pageMeta } from '@/lib/seo';
+import { treatments } from '@/lib/treatments';
 
 export const metadata = pageMeta({
   path: '/',
@@ -29,7 +30,7 @@ const Concern = ({ icon, title, open, image, children }) => (
 export default function Home() {
   return (
     <>
-      <section className="hero">
+      <section className="hero part">
         <Strands />
         <div className="wrap">
           <h1>
@@ -52,7 +53,7 @@ export default function Home() {
         </picture>
       </section>
 
-      <section className="welcome">
+      <section className="welcome part">
         <div className="wrap split center">
           <div className="frame"><Image src="/img/team.jpg" width={1280} height={824} alt="Five doctors in white coats" sizes="(max-width: 60rem) 92vw, 38rem" /></div>
           <div>
@@ -67,7 +68,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="section">
+      <section className="section part">
         <div className="wrap">
           <h2>What have you noticed?</h2>
           <p className="under">Choose one to see where treatment usually starts.</p>
@@ -91,7 +92,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="section tint">
+      <section className="section tint part">
         <div className="wrap split center">
           <PlayOnce className="unveil on-wide"><Image src="/img/prp-room.jpg" width={1050} height={840} alt="A doctor and nurse treating a patient’s scalp" sizes="38rem" /></PlayOnce>
           <div>
@@ -106,16 +107,49 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="section">
+      {/* The rest of the site in short, in the order of the menu. Each part has its own full page too. */}
+      <section className="section part">
         <div className="wrap">
-          <h2>What treatment can change</h2>
-          <p className="under">Drag across each picture to compare.</p>
-          <div className="pairs">{[1, 7, 6, 8].map((id) => <Compare key={id} id={id} />)}</div>
-          <p className="after-pairs"><Link href="/results">See more on the results page</Link></p>
+          <h2>Eight treatments, explained plainly</h2>
+          <p className="lead under">Five move healthy follicles to where hair is missing. Three work on the follicles you still have.</p>
+          <ul className="cards">
+            {treatments.map((t) => (
+              <li key={t.id}>
+                <Link href={`/treatments#${t.id}`}>
+                  <Image {...t.image} alt="" sizes="(max-width: 45rem) 46vw, 23rem" />
+                  <h3>{t.short}</h3>
+                  <p>{t.kind}</p>
+                </Link>
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
 
-      <Desk title="Start with a free scalp analysis">Tell us your city and a time that suits you. We will book the nearest doctor.</Desk>
+      <div className="part"><HappyPatients heading="h2" /></div>
+      <div className="part"><Stories /></div>
+
+      <section className="section part home-about">
+        <div className="wrap">
+          <h2>Hair doctors across India, one place to book</h2>
+          <p className="lead under">Tell us about your hair fall, thinning or baldness and we schedule your consultation in the city nearest to you.</p>
+          <Claims />
+          <Principles />
+        </div>
+      </section>
+
+      <section className="finale part">
+        <div className="wrap">
+          <div>
+            <h2>Meet a hair doctor near you, free</h2>
+            <p className="lead">Tell us your city. We call you back and book the visit.</p>
+          </div>
+          <div className="finale-act">
+            <Link className="finale-cta" href="/contact"><span>Book free consultation</span><Icon name="next" /></Link>
+            <p className="finale-offer"><strong>₹1</strong> <span><b>down payment</b> for your hair transplant</span></p>
+          </div>
+        </div>
+      </section>
     </>
   );
 }
