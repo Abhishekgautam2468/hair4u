@@ -7,15 +7,70 @@
   /* WhatsApp chat, with the consultation message already typed */
   var chat = cfg.whatsapp && 'https://wa.me/' + String(cfg.whatsapp).replace(/\D/g, '') + (cfg.whatsappMessage ? '?text=' + encodeURIComponent(cfg.whatsappMessage) : '');
 
-  /* Mobile menu */
-  var toggle = document.querySelector('.menu-toggle');
-  var nav = document.querySelector('.site-nav');
-  if (toggle && nav) {
-    toggle.addEventListener('click', function () {
-      var open = nav.classList.toggle('is-open');
-      toggle.setAttribute('aria-expanded', String(open));
-      toggle.innerHTML = (open ? icons.close : icons.menu) + '<span>' + (open ? 'Close' : 'Menu') + '</span>';
-    });
+  /* WhatsApp button in the bottom right corner. The CSS hides it while the entry pop-up is open
+     (is-gated) and while the contact form is on screen (form-on-screen). */
+  if (chat) {
+    var chatButton = document.createElement('a');
+    chatButton.className = 'chat-button';
+    chatButton.href = chat;
+    chatButton.target = '_blank';
+    chatButton.rel = 'noopener';
+    chatButton.setAttribute('aria-label', 'Chat on WhatsApp');
+    chatButton.innerHTML = icons.whatsapp || 'WhatsApp';
+    document.body.appendChild(chatButton);
+    document.documentElement.classList.add('has-chat');
+    var bookingForm = document.getElementById('contact-form');
+    if (bookingForm && 'IntersectionObserver' in window) {
+      document.documentElement.classList.add('form-on-screen'); /* the page opens on the form */
+      new IntersectionObserver(function (entries) {
+        document.documentElement.classList.toggle('form-on-screen', entries[entries.length - 1].isIntersecting);
+      }, { rootMargin: '-80px 0px 0px' }).observe(bookingForm);
+    }
+  }
+
+  /* Phones: a call button on the right of the header */
+  var headWrap = document.querySelector('.site-header .wrap');
+  if (headWrap && cfg.phone) {
+    var call = document.createElement('a');
+    call.className = 'head-call';
+    call.href = 'tel:' + String(cfg.phone).replace(/[^\d+]/g, '');
+    call.innerHTML = (icons.phone || '') + 'Call us';
+    headWrap.appendChild(call);
+  }
+
+  /* Phone tab bar: the marker slides over from the tab of the page you came from */
+  var tabs = document.querySelector('.tab-bar');
+  if (tabs) {
+    var tabAt = tabs.style.getPropertyValue('--at').trim();
+    try {
+      var cameFrom = sessionStorage.getItem('hair4you-tab');
+      if (tabAt && cameFrom && cameFrom !== tabAt && !calm) {
+        tabs.style.setProperty('--at', cameFrom);
+        tabs.classList.toggle('at-book', cameFrom === '2');
+        tabs.getBoundingClientRect(); /* draw the old place first, then move */
+        tabs.classList.add('is-sliding');
+        tabs.style.setProperty('--at', tabAt);
+        tabs.classList.toggle('at-book', tabAt === '2');
+      } else {
+        tabs.classList.toggle('at-book', tabAt === '2');
+      }
+      sessionStorage.setItem('hair4you-tab', tabAt);
+      /* Back and forward restore a page as it was, so note it again */
+      window.addEventListener('pageshow', function () { sessionStorage.setItem('hair4you-tab', tabAt); });
+    } catch (e) { tabs.classList.toggle('at-book', tabAt === '2'); }
+
+    /* Scrolling down tucks the bar away; scrolling up, or reaching the top or the end, brings it back */
+    var root = document.documentElement;
+    var turnedAt = window.scrollY, lastY = turnedAt, goingDown = false;
+    window.addEventListener('scroll', function () {
+      var end = root.scrollHeight - window.innerHeight;
+      var y = Math.max(0, Math.min(window.scrollY, end)); /* ignore the iPhone bounce */
+      if (y === lastY) return;
+      if ((y > lastY) !== goingDown) { goingDown = y > lastY; turnedAt = lastY; }
+      lastY = y;
+      if (y < 80 || y > end - 40) root.classList.remove('bar-away');
+      else if (Math.abs(y - turnedAt) > (goingDown ? 24 : 12)) root.classList.toggle('bar-away', goingDown);
+    }, { passive: true });
   }
 
   /* Contact details from config.js; empty ones keep their placeholder text */
@@ -43,43 +98,41 @@
     }
   });
 
-  /* Patient stories: shuffled on each visit, three at a time, no repeats until all have been shown */
-  var stories = window.HAIR4YOU_STORIES || [];
+  /* Patient stories: in a new order on each visit, sliding sideways */
+  var stories = (window.HAIR4YOU_STORIES || []).slice();
   var storyList = document.getElementById('stories');
   if (storyList && stories.length) {
-    var order = [];
-    var shuffle = function () {
-      var a = stories.slice();
-      for (var i = a.length - 1; i > 0; i--) {
-        var j = Math.floor(Math.random() * (i + 1));
-        var keep = a[i]; a[i] = a[j]; a[j] = keep;
-      }
-      return a;
+    for (var i = stories.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var keep = stories[i]; stories[i] = stories[j]; stories[j] = keep;
+    }
+    stories.forEach(function (s) {
+      var card = document.createElement('li');
+      card.className = 'voice';
+      card.innerHTML = (icons[s.icon] || icons.quote || '') + '<h3></h3><p></p><p class="by"><strong></strong><span></span></p>';
+      card.querySelector('h3').textContent = s.title;
+      card.querySelector('p').textContent = s.text;
+      card.querySelector('strong').textContent = s.name || s.treatment;
+      card.querySelector('.by span').textContent = s.city;
+      storyList.appendChild(card);
+    });
+    var move = document.querySelector('.voices-move');
+    var arrows = move.children;
+    var step = function () { return storyList.children[1].offsetLeft - storyList.children[0].offsetLeft; };
+    var slide = function (way) {
+      var many = Math.max(1, Math.floor(storyList.clientWidth / step()));
+      storyList.scrollBy({ left: way * many * step(), behavior: calm ? 'auto' : 'smooth' });
     };
-    var add = function (parent, tag, cls, text) {
-      var el = document.createElement(tag);
-      if (cls) el.className = cls;
-      if (text) el.textContent = text;
-      parent.appendChild(el);
-      return el;
+    var ends = function () {
+      arrows[0].disabled = storyList.scrollLeft < 8;
+      arrows[1].disabled = storyList.scrollLeft > storyList.scrollWidth - storyList.clientWidth - 8;
     };
-    var showStories = function () {
-      if (order.length < 3) order = shuffle();
-      storyList.replaceChildren();
-      order.splice(0, 3).forEach(function (s) {
-        var card = add(storyList, 'li', 'review');
-        var top = add(card, 'div', 'review-top');
-        top.innerHTML = icons.quote || '';
-        add(card, 'p', '', s.text);
-        var by = add(card, 'p', 'by');
-        by.innerHTML = icons.user || '';
-        add(by, 'span', '', [s.sample ? s.treatment : s.name, s.city].filter(Boolean).join(', '));
-      });
-    };
-    showStories();
-    var more = document.getElementById('more-stories');
-    more.hidden = stories.length <= 3;
-    more.addEventListener('click', showStories);
+    move.hidden = stories.length < 2;
+    arrows[0].addEventListener('click', function () { slide(-1); });
+    arrows[1].addEventListener('click', function () { slide(1); });
+    storyList.addEventListener('scroll', ends, { passive: true });
+    window.addEventListener('resize', ends);
+    ends();
   }
 
   /* Social links: icons without a link in config.js stay marked as missing */
@@ -250,23 +303,6 @@
   });
 
   if (!('IntersectionObserver' in window)) return;
-
-  /* Highlight the treatment being read */
-  var jump = document.querySelector('.jump');
-  if (jump) {
-    var spy = new IntersectionObserver(function (entries) {
-      entries.forEach(function (entry) {
-        if (!entry.isIntersecting) return;
-        jump.querySelectorAll('a').forEach(function (a) {
-          var on = a.hash === '#' + entry.target.id;
-          if (!on) { a.removeAttribute('aria-current'); return; }
-          a.setAttribute('aria-current', 'true');
-          jump.scrollTo({ left: a.offsetLeft - jump.offsetLeft - 24, behavior: calm ? 'auto' : 'smooth' });
-        });
-      });
-    }, { rootMargin: '-35% 0px -60% 0px' });
-    document.querySelectorAll('.treatment').forEach(function (t) { spy.observe(t); });
-  }
 
   if (calm) return;
 

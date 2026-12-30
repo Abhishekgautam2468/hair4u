@@ -18,10 +18,12 @@ window.HAIR4YOU = {
 
   /*
     Where form details go. The site has no backend, so choose one:
-      1. formEndpoint: the URL from a form service such as Formspree. Details arrive by email.
+      1. formEndpoint: the Google Sheet's web app URL (ends in /exec); each enquiry becomes a row.
+         A form service such as Formspree also works; details then arrive by email.
       2. whatsapp (above): opens WhatsApp with the details typed in; the visitor presses send.
     If both are set, formEndpoint is used. If neither is set, the forms run in preview
     mode: they check the fields but send nothing, and say so.
+    If you set formEndpoint, also update "How the forms work" in privacy.html.
   */
   formEndpoint: '',
 
