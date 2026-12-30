@@ -12,7 +12,7 @@ window.HAIR4YOU = {
   hours: '9:30 am to 8:30 pm',
 
   /* Full links to the social pages. The WhatsApp icon uses the number above. */
-  instagram: '',
+  instagram: 'https://www.instagram.com/hair4you_clinic',
   facebook: '',
   youtube: '',
 
